@@ -1,0 +1,45 @@
+# Ayyappa Car Rental — enable AFTER the certificate exists:
+#   mv ayyappacarrentals.com.conf.disabled ayyappacarrentals.com.conf && docker exec nginx nginx -s reload
+# One app container serves both sites; it tells them apart by the host name:
+#   ayyappacarrentals.com        -> customer website + PWA + /api
+#   admin.ayyappacarrentals.com  -> admin panel + /api
+
+# www -> main domain
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.ayyappacarrentals.com;
+    ssl_certificate     /etc/letsencrypt/live/ayyappacarrentals.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ayyappacarrentals.com/privkey.pem;
+    return 301 https://ayyappacarrentals.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ayyappacarrentals.com admin.ayyappacarrentals.com;
+
+    ssl_certificate     /etc/letsencrypt/live/ayyappacarrentals.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ayyappacarrentals.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL_ayyappa:10m;
+
+    # inspection videos are up to 150 MB each
+    client_max_body_size 160m;
+    client_body_timeout 300s;
+
+    # Docker's DNS: Nginx keeps running even while the app container restarts or is rebuilt
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $ayyappa_app http://ayyappa-app:5004;
+
+    location / {
+        proxy_pass $ayyappa_app;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+        proxy_request_buffering off;
+    }
+}

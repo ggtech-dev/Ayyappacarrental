@@ -1,0 +1,55 @@
+# Shared platform for every app on this machine (copy this folder to /opt/platform).
+#   nginx    — the only container open to the internet (80/443); one config file per domain in nginx/conf.d
+#   postgres — PostgreSQL 18; each app gets its own database + user inside it
+#   certbot  — free HTTPS certificates (run on demand: docker compose run --rm certbot ...)
+# Networks: "proxy" (nginx <-> apps) and "db" (apps <-> postgres). Apps join them as external networks.
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in /opt/platform/.env}
+      TZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql          # PostgreSQL 18 image keeps its data under this folder
+      - ./backups:/backups                  # dumps written/read by the backup script
+    ports:
+      - "127.0.0.1:5432:5432"               # only for this machine (SSH tunnel / pgAdmin) — never public
+    shm_size: 256mb
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  nginx:
+    image: nginx:1.28-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    networks: [proxy]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["tools"]                     # not running all the time; used for issue/renew
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+
+volumes:
+  pgdata:
+
+networks:
+  proxy: { name: proxy }
+  db: { name: db }

@@ -14,3 +14,8 @@ server/uploads/
 backups/
 *.sql.gz
 *.dump
+
+# docker platform — server-only files
+deploy/docker/platform/.env
+deploy/docker/platform/backups/
+deploy/docker/platform/certbot/

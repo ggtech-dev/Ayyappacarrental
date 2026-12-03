@@ -1,0 +1,28 @@
+# Ayyappa Car Rental app container. Needs the shared platform (deploy/docker/platform) running first:
+#   it provides the "proxy" network (Nginx) and the "db" network (PostgreSQL 18).
+# Start / update:  docker compose up -d --build
+services:
+  app:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:-https://ayyappacarrentals.com}
+        ADMIN_URL: ${ADMIN_URL:-https://admin.ayyappacarrentals.com}
+    image: ayyappa-car-rental:latest
+    container_name: ayyappa-app            # Nginx reaches it as http://ayyappa-app:5004
+    restart: unless-stopped
+    env_file: server/.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0                        # inside the container; NOT published on the host
+      PGHOST: postgres                     # the shared PostgreSQL container
+    volumes:
+      - ./server/uploads:/app/server/uploads   # car photos, IDs, payment proofs — survive rebuilds
+    networks: [proxy, db]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+networks:
+  proxy: { external: true }
+  db: { external: true }

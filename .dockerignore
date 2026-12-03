@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.git
+backups
+*.dump
+*.sql.gz
+*.log
+server/.env
+server/uploads
+user/.env
+admin/.env
+user/.env.local
+admin/.env.local
