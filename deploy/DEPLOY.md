@@ -13,10 +13,13 @@ Replace `ayyappacars.in` with the real domain in `deploy/nginx.conf`, `user/.env
 ## 1. DNS
 At the domain registrar add **A records** pointing to the VPS IP: `@`, `www`, `admin`.
 
-## 2. Server packages (once)
+## 2. Server packages (once) — Ubuntu 24.04 LTS
+PostgreSQL **18** comes from the official PostgreSQL repository (Ubuntu's own package is 16, which cannot
+restore a backup made with pg_dump 18). Node.js **24 LTS** (Node 20 is end-of-life).
 ```bash
-sudo apt update && sudo apt install -y nginx postgresql git certbot python3-certbot-nginx
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
+sudo apt update && sudo apt install -y nginx git certbot python3-certbot-nginx postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && sudo apt install -y postgresql-18
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install -y nodejs
 sudo npm i -g pm2
 ```
 
