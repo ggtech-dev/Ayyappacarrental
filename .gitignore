@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+
+# secrets — never commit (copy the .env.example files instead)
+server/.env
+user/.env.local
+admin/.env.local
+
+# uploaded customer files (IDs, payment proofs, car photos) — back up separately, never commit
+server/uploads/
+
+# database dumps from deploy/backup.sh
+backups/
+*.sql.gz
+*.dump

@@ -1,0 +1,32 @@
+{
+  "name": "ayyappa-car-rental-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ayyappa Car Rental Services - Express REST API",
+  "scripts": {
+    "check-ports": "node ../scripts/check-ports.js",
+    "migrate": "node src/scripts/migrate.js",
+    "seed:demo": "node src/scripts/seed-demo.js",
+    "create-admin": "node src/scripts/create-admin.js",
+    "import-photos": "node src/scripts/import-photos.js",
+    "dev": "node ../scripts/check-ports.js server && node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  }
+}
